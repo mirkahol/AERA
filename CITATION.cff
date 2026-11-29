@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "AERA: sidewalk accessibility labels from a moderated council of vision-language models"
+type: software
+authors:
+  - family-names: Kahol
+    given-names: Mir
+version: 0.1.0
+date-released: 2026-11-28
+license: MIT
+repository-code: "https://github.com/mirkahol/AERA"
+keywords:
+  - accessibility
+  - sidewalks
+  - robotics
+  - vision-language models
