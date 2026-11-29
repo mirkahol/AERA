@@ -109,7 +109,7 @@ def test_mapillary_exif_round_trips_through_the_folder_source(pipeline, tmp_path
 
 
 def test_mapillary_upload_needs_the_tool(monkeypatch, tmp_path):
-    monkeypatch.setattr(mapillary.shutil, "which", lambda name: None)
+    monkeypatch.setattr(mapillary, "find_tool", lambda: None)
     with pytest.raises(mapillary.MapillaryError, match="not installed"):
         mapillary.upload(tmp_path, "someone")
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from collections.abc import Iterable
 from datetime import timezone
 from fractions import Fraction
@@ -84,6 +85,15 @@ def prepare(captures: Iterable[Capture], data_dir: str | Path, out_dir: str | Pa
     return written
 
 
+def find_tool() -> str | None:
+    """Path to ``mapillary_tools``: on PATH, or installed beside this Python."""
+    found = shutil.which("mapillary_tools")
+    if found:
+        return found
+    beside = Path(sys.executable).parent / "mapillary_tools"
+    return str(beside) if beside.exists() else None
+
+
 def upload(
     folder: str | Path,
     user_name: str,
@@ -96,7 +106,7 @@ def upload(
     nothing is sent. Otherwise the images are uploaded to ``user_name``'s account,
     where they become public under Mapillary's licence.
     """
-    tool = shutil.which("mapillary_tools")
+    tool = find_tool()
     if tool is None:
         raise MapillaryError("mapillary_tools is not installed: pip install 'aera[mapillary]'")
     if check_only:
