@@ -181,6 +181,11 @@ aera export mapillary --upload --user-name YOUR_USER    # uploads
 Frames are copied with GPS position and capture time written to EXIF, then
 handed to Mapillary's own uploader. Frames with no GPS position are skipped.
 
+`authenticate` asks for your Mapillary email and password (typing the password
+shows nothing on screen). `--user_name` is the name the login is saved under on
+this machine; use the same name for `--user-name` or `MAPILLARY_USER_NAME`.
+Uploaded imagery is public and appears on the map after Mapillary has processed it.
+
 ### Project Sidewalk format
 
 `aera export sidewalk` writes GeoJSON with the same field names as Project
