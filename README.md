@@ -5,6 +5,7 @@
 [![CI](https://github.com/mirkahol/AERA/actions/workflows/ci.yml/badge.svg)](https://github.com/mirkahol/AERA/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+[![Dataset DOI](https://img.shields.io/badge/dataset%20DOI-10.5281%2Fzenodo.24642600-blue.svg)](https://doi.org/10.5281/zenodo.24642600)
 
 AERA is a survey robot that walks sidewalks and photographs the path ahead. This
 library takes those frames, has several models examine each one independently,
@@ -15,6 +16,16 @@ Zenodo and as open street-level imagery on Mapillary.
 
 The same pipeline runs on a folder of phone photos or a video, so it can be used
 and evaluated without a robot.
+
+## Dataset
+
+A first survey processed with this library is published on Zenodo: 15 frames
+from a sidewalk walk in Oshawa, Ontario (October 2026), with 16 council labels,
+the full council transcripts and the blurred images.
+
+**DOI: [10.5281/zenodo.24642600](https://doi.org/10.5281/zenodo.24642600)**
+
+The same frames are on Mapillary as open street-level imagery.
 
 ## How it works
 
@@ -245,6 +256,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/architecture.md](docs/architect
 ## Citing
 
 If you use AERA in research, please cite it using [`CITATION.cff`](CITATION.cff).
+If you use the published survey data, cite the dataset:
+
+> Kahol, M. (2026). AERA sidewalk accessibility survey, Oshawa, October 2026
+> [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24642600
+
 AERA's label taxonomy is Project Sidewalk's; please also cite:
 
 > Saha, M., et al. (2019). Project Sidewalk: A Web-based Crowdsourcing Tool for

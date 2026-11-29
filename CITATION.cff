@@ -14,3 +14,14 @@ keywords:
   - sidewalks
   - robotics
   - vision-language models
+references:
+  - type: dataset
+    title: "AERA sidewalk accessibility survey, Oshawa, October 2026"
+    authors:
+      - family-names: Kahol
+        given-names: Mir
+    year: 2026
+    publisher:
+      name: Zenodo
+    doi: 10.5281/zenodo.24642600
+    url: "https://doi.org/10.5281/zenodo.24642600"
