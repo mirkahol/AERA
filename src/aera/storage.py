@@ -200,6 +200,7 @@ class LabeledDB(_Database):
         session_id: str | None = None,
         min_severity: int = 1,
         min_agreement: float = 0.0,
+        min_confidence: float = 0.0,
     ) -> list[Label]:
         query, args = "SELECT data FROM labels WHERE severity >= ?", [min_severity]
         if session_id:
@@ -208,7 +209,11 @@ class LabeledDB(_Database):
         with self._connect() as conn:
             rows = conn.execute(query + " ORDER BY capture_id, id", args).fetchall()
         labels = [Label.model_validate_json(r["data"]) for r in rows]
-        return [label for label in labels if label.agreement >= min_agreement]
+        return [
+            label
+            for label in labels
+            if label.agreement >= min_agreement and label.confidence >= min_confidence
+        ]
 
 
 def _capture(row: sqlite3.Row) -> Capture:

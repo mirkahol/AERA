@@ -6,6 +6,7 @@ Layout::
     labels.geojson             accepted labels, Project Sidewalk field names
     labels.csv                 the same, flat
     captures.csv               every frame: time, position, image file, checksum
+    frame_labels.jsonl         one line per frame: all its labels, each with a confidence
     council_transcripts.jsonl  one line per frame: every report, vote and decision
     images.zip                 the frames (blurred unless told otherwise)
 """
@@ -13,6 +14,7 @@ Layout::
 from __future__ import annotations
 
 import csv
+import json
 import zipfile
 from collections import Counter
 from datetime import datetime, timezone
@@ -61,6 +63,7 @@ def build_dataset(
         sidewalk.write_geojson(out / "labels.geojson", labels, by_id),
         sidewalk.write_csv(out / "labels.csv", labels),
         _write_captures(out / "captures.csv", captures, images),
+        _write_frame_labels(out / "frame_labels.jsonl", verdicts),
         _write_transcripts(out / "council_transcripts.jsonl", verdicts),
     ]
     if images != "none" and captures:
@@ -139,6 +142,13 @@ def _write_captures(path: Path, captures: list[Capture], images: ImageMode) -> P
     return path
 
 
+def _write_frame_labels(path: Path, verdicts: list[Verdict]) -> Path:
+    with open(path, "w") as fh:
+        for verdict in verdicts:
+            fh.write(json.dumps(verdict.frame_labels()) + "\n")
+    return path
+
+
 def _write_transcripts(path: Path, verdicts: list[Verdict]) -> Path:
     with open(path, "w") as fh:
         for verdict in verdicts:
@@ -213,6 +223,7 @@ Labels use the Project Sidewalk label types and its 1-3 severity scale.
 | `labels.geojson` | Accepted labels as GeoJSON points, Project Sidewalk field names |
 | `labels.csv` | The same labels as a flat table |
 | `captures.csv` | Every frame: time, position, image file, checksum of the original |
+| `frame_labels.jsonl` | Per frame: every label with its confidence, rejected ones included |
 | `council_transcripts.jsonl` | Per frame: every expert report, vote and moderator decision |
 | `images.zip` | The frames ({images}) |
 
@@ -245,6 +256,18 @@ Labels use the Project Sidewalk label types and its 1-3 severity scale.
 3. A moderator reviewed the frame, the candidates and the votes, and decided which
    became labels. `agree_count`, `disagree_count` and `unsure_count` give the
    expert vote behind every label; the transcripts give the full record.
+
+### Confidence
+
+Every label has a `confidence` between 0 and 1, computed from the votes as
+`(agree + 0.5 * unsure + 1) / (experts + 2)`. It grows with the share of experts
+agreeing and with the number of experts who examined the frame, so a finding
+seen by one expert alone (0.67) ranks below one confirmed by two of two (0.75)
+or three of three (0.80). When an expert could not report on a frame, the
+remaining experts still label it and the confidence reflects the smaller
+council. `confidence_level` bands it: high from 0.75, medium from 0.60, else low.
+`frame_labels.jsonl` also lists the candidates the council rejected, so a
+different threshold can be applied afterwards.
 
 ## Limits to keep in mind
 

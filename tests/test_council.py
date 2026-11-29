@@ -166,3 +166,75 @@ def test_a_failing_expert_is_left_out_of_the_count(settings):
 def test_council_rejects_duplicate_names():
     with pytest.raises(ValueError):
         Council(experts=[ScriptedExpert("a", report()), ScriptedExpert("a", report())])
+
+
+def test_confidence_grows_with_agreement_and_with_council_size():
+    from aera.schema import confidence_level, vote_confidence
+
+    one, two, three = vote_confidence(1, 0, 1), vote_confidence(2, 0, 2), vote_confidence(3, 0, 3)
+    assert (one, two, three) == (0.667, 0.75, 0.8)
+    assert vote_confidence(1, 0, 3) < vote_confidence(2, 0, 3) < one < two < three
+    assert vote_confidence(2, 0, 3) < vote_confidence(2, 1, 3) < three  # unsure beats disagree
+    assert vote_confidence(0, 0, 0) == 0.0
+    assert [confidence_level(c) for c in (0.8, 0.75, 0.667, 0.6, 0.4)] == [
+        "high",
+        "high",
+        "medium",
+        "medium",
+        "low",
+    ]
+
+
+def test_frame_can_carry_several_labels_each_with_its_own_confidence(settings):
+    """Two findings in one frame; a lone expert's label ranks below a confirmed one."""
+    from aera.pipeline import Pipeline
+
+    pole = {"label_type": "Obstacle", "box": [0.0, 0.0, 0.2, 0.3], "description": "pole"}
+    council = Council(
+        experts=[
+            ScriptedExpert("a", report({}, pole)),
+            ScriptedExpert("b", report({}), stance="agree"),
+            ScriptedExpert("c", report({}), stance="disagree"),
+        ]
+    )
+    pipeline = Pipeline(settings, council=council)
+    (verdict,) = pipeline.label(pipeline.ingest(SyntheticSource(count=1)))
+    record = verdict.frame_labels()
+    assert [
+        (item["label_type"], item["confidence"], item["status"]) for item in record["labels"]
+    ] == [
+        ("SurfaceProblem", 0.8, "accepted"),
+        ("Obstacle", 0.6, "accepted"),
+    ]
+    stored = pipeline.labeled.labels(min_confidence=0.75)
+    assert [label.label_type for label in stored] == ["SurfaceProblem"]
+
+
+def test_a_thin_council_still_labels_with_lower_confidence(settings):
+    class Broken(ScriptedExpert):
+        def assess(self, image):
+            raise RuntimeError("declined")
+
+    from aera.pipeline import Pipeline
+
+    council = Council(
+        experts=[ScriptedExpert("a", report({})), Broken("b", report()), Broken("c", report())]
+    )
+    pipeline = Pipeline(settings, council=council)
+    (verdict,) = pipeline.label(pipeline.ingest(SyntheticSource(count=1)))
+    record = verdict.frame_labels()
+    assert (record["experts_reporting"], record["experts_missing"]) == (1, ["b", "c"])
+    assert verdict.labels[0].confidence == 0.667
+    assert verdict.labels[0].confidence_level == "medium"
+
+
+def test_rejected_candidates_stay_in_the_frame_record(pipeline):
+    pipeline.council.moderator = RejectingModerator()
+    (verdict,) = pipeline.label(pipeline.ingest(SyntheticSource(count=1)))
+    (item,) = verdict.frame_labels()["labels"]
+    assert (item["status"], item["decided_by"], item["rationale"]) == (
+        "rejected",
+        "moderator",
+        "shadow, not a lip",
+    )
+    assert item["confidence"] == 0.6

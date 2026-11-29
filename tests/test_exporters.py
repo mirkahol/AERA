@@ -28,6 +28,7 @@ def test_sidewalk_geojson_uses_project_sidewalk_fields(labelled):
     assert [v["validator_type"] for v in props["validations"]] == ["AI"] * 3
     assert (props["pano_x"], props["pano_y"]) == (326, 293)
     assert props["pano_source"] == "aera"
+    assert (props["aera_confidence"], props["aera_confidence_level"]) == (0.6, "medium")
 
 
 def test_label_without_gps_has_null_geometry(labelled):
@@ -89,6 +90,7 @@ def test_dataset_folder(labelled, tmp_path):
         "README.md",
         "captures.csv",
         "council_transcripts.jsonl",
+        "frame_labels.jsonl",
         "images.zip",
         "labels.csv",
         "labels.geojson",
@@ -103,6 +105,10 @@ def test_dataset_folder(labelled, tmp_path):
     assert rows[1]["latitude"] == "43.653"  # rounded to 3 decimals
     transcripts = (tmp_path / "council_transcripts.jsonl").read_text().splitlines()
     assert len(transcripts) == 3 and json.loads(transcripts[0])["experts"] == ["a", "b", "c"]
+    frame = json.loads((tmp_path / "frame_labels.jsonl").read_text().splitlines()[0])
+    assert frame["experts_reporting"] == 3 and frame["experts_missing"] == []
+    assert frame["labels"][0]["confidence"] == 0.6
+    assert frame["labels"][0]["votes"] == {"agree": 2, "disagree": 1, "unsure": 0, "experts": 3}
     readme = (tmp_path / "README.md").read_text()
     assert "| Labels accepted | 3 |" in readme
     assert "| SurfaceProblem | 3 |" in readme

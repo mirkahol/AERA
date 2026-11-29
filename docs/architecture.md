@@ -61,6 +61,52 @@ is accepted when the share of experts agreeing exceeds `quorum` (default 0.5).
 Every accepted candidate becomes a `Label` carrying `agree_count`,
 `disagree_count`, `unsure_count`, `n_experts` and `agreement`.
 
+### Confidence, and frames where an expert is missing
+
+The council size is not fixed per frame. If an expert fails or declines, the
+others still label the frame, and the label says how many took part. To keep a
+thin council from looking as sure as a full one, every label has a
+`confidence`:
+
+```
+confidence = (agree + 0.5 * unsure + 1) / (experts_reporting + 2)
+```
+
+This is Laplace's rule of succession with an "unsure" vote counted as half.
+
+| Votes | Confidence | Level |
+|---|---|---|
+| 3 of 3 agree | 0.80 | high |
+| 2 of 2 agree | 0.75 | high |
+| 1 of 1 agrees | 0.67 | medium |
+| 2 of 3 agree, 1 unsure | 0.70 | medium |
+| 2 of 3 agree, 1 disagrees | 0.60 | medium |
+| 1 of 3 agrees, 2 disagree | 0.40 | low |
+
+Confidence comes from the votes alone, so it can be recomputed from the
+transcript. The moderator's accept or reject is kept separately.
+
+`Verdict.frame_labels()` gives one record per frame with every label and its
+confidence. A frame can have several labels, including two label types on the
+same spot when experts read it differently. Rejected candidates are included
+with `"status": "rejected"`, so a study can apply its own threshold:
+
+```json
+{
+  "capture_id": "walk_1792352144590",
+  "experts_on_council": 3,
+  "experts_reporting": 3,
+  "experts_missing": [],
+  "labels": [
+    {"status": "accepted", "label_type": "SurfaceProblem", "severity": 1,
+     "confidence": 0.7, "confidence_level": "medium",
+     "votes": {"agree": 2, "disagree": 0, "unsure": 1, "experts": 3},
+     "box": [0.52, 0.41, 0.63, 0.54], "description": "...",
+     "decided_by": "moderator", "rationale": "..."}
+  ]
+}
+```
+
 ### Cost per frame
 
 With `n` experts: `n` assessment calls, up to `n` voting calls (none when the

@@ -51,6 +51,13 @@ For each frame the council runs three stages:
    decides which become labels. It can overrule the majority; every override is
    recorded. With no moderator configured, a majority vote decides.
 
+Every label carries a **confidence** from 0 to 1, computed from the votes. It
+rises with the share of experts agreeing and with how many experts examined the
+frame: a finding from one expert alone scores 0.67, two of two 0.75, three of
+three 0.80. If an expert cannot report on a frame, the others still label it and
+the confidence reflects the smaller council. A frame can have any number of
+labels, each with its own confidence.
+
 The full transcript of every stage is stored, so agreement statistics and
 ablations (no deliberation, no moderator, fewer experts) can be computed from
 the same data.

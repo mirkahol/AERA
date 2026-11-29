@@ -147,6 +147,7 @@ def _label(
     )
     return Label(
         id=uuid.uuid4().hex[:12],
+        candidate_id=candidate.id,
         capture_id=capture.id,
         session_id=capture.session_id,
         label_type=label_type,

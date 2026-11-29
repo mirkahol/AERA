@@ -24,7 +24,7 @@ def report_html(labels: Sequence[Label], title: str, intro: str = "") -> str:
     """An HTML report of problems (worst first), then the features recorded."""
     problems = sorted(
         (label for label in labels if not LabelType(label.label_type).is_feature),
-        key=lambda label: (-label.severity, -label.agreement),
+        key=lambda label: (-label.severity, -label.confidence),
     )
     features = [label for label in labels if LabelType(label.label_type).is_feature]
 
@@ -41,7 +41,8 @@ def report_html(labels: Sequence[Label], title: str, intro: str = "") -> str:
                 f"<td>{words[label.severity]}</td>"
                 f"<td>{html.escape(label.description)}</td>"
                 f"<td>{where}</td>"
-                f"<td>{label.agree_count} of {label.n_experts}</td>"
+                f"<td>{label.confidence_level} ({label.agree_count} of {label.n_experts} "
+                "models agree)</td>"
                 "</tr>"
             )
         return "\n".join(out)
@@ -54,7 +55,7 @@ def report_html(labels: Sequence[Label], title: str, intro: str = "") -> str:
             '<table border="1" cellpadding="6" cellspacing="0" '
             'style="border-collapse:collapse;font-size:14px">'
             f"<tr><th>Type</th><th>{rating}</th><th>What was seen</th><th>Where</th>"
-            f"<th>Models agreeing</th></tr>{body}</table>"
+            f"<th>Confidence</th></tr>{body}</table>"
         )
 
     return (

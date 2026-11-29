@@ -141,7 +141,8 @@ def _on_verdict(capture: Capture, verdict: Verdict) -> None:
     for label in verdict.labels:
         print(
             f"      {label.label_type} severity {label.severity} "
-            f"[{label.agree_count}/{label.n_experts} agree] {label.description}"
+            f"[confidence {label.confidence:.2f} {label.confidence_level}, "
+            f"{label.agree_count}/{label.n_experts} agree] {label.description}"
         )
 
 
